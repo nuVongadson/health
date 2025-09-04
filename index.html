@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Health Check Service</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #6bd408;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    .service {
+      border: 1px solid #cf1212;
+      border-radius: 6px;
+      padding: 15px;
+      margin: 10px auto;
+      width: 300px;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .status {
+      font-weight: bold;
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+    .up {
+      background: #d4edda;
+      color: #155724;
+    }
+    .down {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    #jsonOutput {
+      margin-top: 30px;
+      text-align: left;
+      background: #222;
+      color: #0f0;
+      padding: 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <h1>Service Health Dashboard</h1>
+  
+  <div id="services"></div>
+
+  <h2>Exposed /health Metrics</h2>
+  <div id="jsonOutput"></div>
+  
+  <script>
+    const endpoints = [
+      { name: "Auth Service", url: "https://jsonplaceholder.typicode.com/posts/1" },
+      { name: "Payments Service", url: "https://jsonplaceholder.typicode.com/posts/2" },
+      { name: "Orders Service", url: "https://jsonplaceholder.typicode.com/invalid-url" } // simulate failure
+    ];
+
+    async function checkHealth() {
+      const container = document.getElementById("services");
+      const jsonOutput = document.getElementById("jsonOutput");
+      container.innerHTML = "";
+
+      let healthStatus = {};
+
+      for (const service of endpoints) {
+        let status = "DOWN";
+        let cssClass = "down";
+
+        try {
+          const response = await fetch(service.url);
+          if (response.ok) {
+            status = "UP";
+            cssClass = "up";
+          }
+        } catch (err) {
+          status = "DOWN";
+        }
+
+        // update HTML
+        const serviceDiv = document.createElement("div");
+        serviceDiv.className = "service";
+        serviceDiv.innerHTML = `
+          <h3>${service.name}</h3>
+          <p>Status: <span class="status ${cssClass}">${status}</span></p>
+        `;
+        container.appendChild(serviceDiv);
+
+        // update JSON health object
+        healthStatus[service.name] = status;
+      }
+
+      // Simulate /health endpoint JSON response
+      jsonOutput.textContent = JSON.stringify(healthStatus, null, 2);
+    }
+
+    // Initial check + repeat every 5 seconds
+    checkHealth();
+    setInterval(checkHealth, 5000);
+  </script>
+</body>
+</html>
